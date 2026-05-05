@@ -4,29 +4,75 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'LocalFeatureRepository exposes three ready demos and planned features',
+    'LocalFeatureRepository exposes six ready demos and planned release features',
     () {
       final repository = LocalFeatureRepository();
       final features = repository.getFeatures();
+      final readyFeatures = features
+          .where(
+            (item) => item.implementationStatus == ImplementationStatus.ready,
+          )
+          .map((item) => item.id);
+      final plannedFeatures = features
+          .where(
+            (item) => item.implementationStatus == ImplementationStatus.planned,
+          )
+          .map((item) => item.id);
 
       expect(
-        features.where(
-          (item) => item.implementationStatus == ImplementationStatus.ready,
-        ),
-        hasLength(3),
+        readyFeatures,
+        containsAll([
+          'camera',
+          'sensor',
+          'biometric',
+          'location',
+          'media-picker',
+          'share-sheet',
+        ]),
       );
+      expect(readyFeatures, hasLength(6));
       expect(
-        features.map((item) => item.id),
-        containsAll(['camera', 'sensor', 'biometric']),
+        plannedFeatures,
+        containsAll([
+          'push-notification',
+          'deep-link',
+          'platform-channel',
+          'background-task',
+        ]),
       );
       expect(features.every((item) => item.docsLinks.isNotEmpty), isTrue);
     },
   );
 
+  test('all ready mobile demos have platform, permission, and version metadata', () {
+    final repository = LocalFeatureRepository();
+    final readyFeatures = repository.getFeatures().where(
+      (item) => item.implementationStatus == ImplementationStatus.ready,
+    );
+
+    for (final feature in readyFeatures) {
+      expect(feature.platformSupport.android.minimumOs, isNotEmpty);
+      expect(feature.platformSupport.ios.minimumOs, isNotEmpty);
+      expect(feature.permissions, isNotEmpty);
+      expect(feature.versions.flutterSdk.recommended, isNotEmpty);
+      expect(feature.versions.dartSdk.recommended, isNotEmpty);
+      expect(feature.versions.plugin.recommended, isNotEmpty);
+    }
+  });
+
   test('findById returns matching feature or null', () {
     final repository = LocalFeatureRepository();
 
     expect(repository.findById('camera')?.demoType, DemoType.camera);
+    expect(repository.findById('location')?.demoType, DemoType.location);
+    expect(
+      repository.findById('media-picker')?.demoType,
+      DemoType.mediaPicker,
+    );
+    expect(
+      repository.findById('share-sheet')?.demoType,
+      DemoType.shareSheet,
+    );
     expect(repository.findById('missing'), isNull);
   });
 }

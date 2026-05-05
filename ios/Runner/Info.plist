@@ -26,8 +26,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>카메라 데모에서 미리보기와 사진 촬영을 보여주기 위해 카메라 접근이 필요합니다.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>카메라 플러그인의 영상 기능 호환성을 위해 마이크 접근 설명을 제공합니다.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>센서 데모에서 기기 움직임 데이터를 표시하기 위해 모션 접근 설명을 제공합니다.</string>
 	<key>NSFaceIDUsageDescription</key>

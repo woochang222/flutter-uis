@@ -29,15 +29,18 @@ class FeatureDetailScreen extends StatelessWidget {
           children: [
             DemoRegistry(feature: feature),
             const SizedBox(height: 16),
-            SizedBox(
-              height: 360,
-              child: TabBarView(
-                children: [
-                  _OverviewTab(feature: feature),
-                  _VersionsTab(feature: feature),
-                  _PlatformTab(feature: feature),
-                  _PermissionsTab(feature: feature),
-                ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 360),
+              child: SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.55,
+                child: TabBarView(
+                  children: [
+                    _OverviewTab(feature: feature),
+                    _VersionsTab(feature: feature),
+                    _PlatformTab(feature: feature),
+                    _PermissionsTab(feature: feature),
+                  ],
+                ),
               ),
             ),
           ],
@@ -54,7 +57,7 @@ class _OverviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _InfoSection(children: [Text(feature.description)]);
+    return _ScrollableInfoSection(children: [Text(feature.description)]);
   }
 }
 
@@ -66,7 +69,7 @@ class _VersionsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final versions = feature.versions;
-    return _InfoSection(
+    return _ScrollableInfoSection(
       children: [
         _InfoLine(
           label: 'Flutter SDK',
@@ -112,7 +115,7 @@ class _PlatformTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _InfoSection(
+    return _ScrollableInfoSection(
       children: [
         _InfoLine(
           label: 'Android',
@@ -131,7 +134,7 @@ class _PermissionsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _InfoSection(
+    return _ScrollableInfoSection(
       children: [
         for (final permission in feature.permissions)
           _InfoLine(label: permission.name, value: permission.reason),
@@ -140,19 +143,21 @@ class _PermissionsTab extends StatelessWidget {
   }
 }
 
-class _InfoSection extends StatelessWidget {
-  const _InfoSection({required this.children});
+class _ScrollableInfoSection extends StatelessWidget {
+  const _ScrollableInfoSection({required this.children});
 
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
+    return SingleChildScrollView(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
         ),
       ),
     );

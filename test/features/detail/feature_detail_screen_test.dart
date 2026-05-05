@@ -20,4 +20,36 @@ void main() {
     expect(find.text('플랫폼'), findsOneWidget);
     expect(find.text('권한'), findsOneWidget);
   });
+
+  testWidgets('detail tabs show metadata without overflow on compact screens', (
+    tester,
+  ) async {
+    final feature = LocalFeatureRepository().findById('camera')!;
+    tester.view.physicalSize = const Size(390, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.4)),
+        child: MaterialApp(home: FeatureDetailScreen(feature: feature)),
+      ),
+    );
+
+    expect(find.byType(TabBarView), findsOneWidget);
+
+    await tester.tap(find.text('버전'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flutter SDK'), findsOneWidget);
+
+    await tester.tap(find.text('플랫폼'));
+    await tester.pumpAndSettle();
+    expect(find.text('Android'), findsWidgets);
+
+    await tester.tap(find.text('권한'));
+    await tester.pumpAndSettle();
+    expect(find.text('Camera'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

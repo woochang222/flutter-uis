@@ -39,16 +39,19 @@ void main() {
 
     expect(find.byType(TabBarView), findsOneWidget);
 
-    await tester.tap(find.text('버전'));
-    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -260));
+    await tester.pump();
+
+    await tester.drag(find.byType(TabBarView), const Offset(-400, 0));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Flutter SDK'), findsOneWidget);
 
-    await tester.tap(find.text('플랫폼'));
-    await tester.pumpAndSettle();
+    await tester.drag(find.byType(TabBarView), const Offset(-400, 0));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Android'), findsWidgets);
 
-    await tester.tap(find.text('권한'));
-    await tester.pumpAndSettle();
+    await tester.drag(find.byType(TabBarView), const Offset(-400, 0));
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Camera'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

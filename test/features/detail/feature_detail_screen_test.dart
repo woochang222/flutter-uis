@@ -7,13 +7,13 @@ void main() {
   testWidgets('detail renders demo area and four metadata tabs', (
     tester,
   ) async {
-    final feature = LocalFeatureRepository().findById('camera')!;
+    final feature = LocalFeatureRepository().findById('location')!;
 
     await tester.pumpWidget(
       MaterialApp(home: FeatureDetailScreen(feature: feature)),
     );
 
-    expect(find.text('카메라'), findsWidgets);
+    expect(find.text('위치'), findsWidgets);
     expect(find.text('데모'), findsOneWidget);
     expect(find.text('개요'), findsOneWidget);
     expect(find.text('버전'), findsOneWidget);
@@ -24,7 +24,7 @@ void main() {
   testWidgets('detail tabs show metadata without overflow on compact screens', (
     tester,
   ) async {
-    final feature = LocalFeatureRepository().findById('camera')!;
+    final feature = LocalFeatureRepository().findById('location')!;
     tester.view.physicalSize = const Size(390, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -52,7 +52,7 @@ void main() {
 
     await tester.drag(find.byType(TabBarView), const Offset(-400, 0));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

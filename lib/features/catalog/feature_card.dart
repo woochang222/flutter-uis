@@ -28,7 +28,10 @@ class FeatureCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(feature.name, style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(
+                      feature.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                   Chip(label: Text(statusText)),
                 ],

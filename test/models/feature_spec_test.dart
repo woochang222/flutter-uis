@@ -11,7 +11,10 @@ void main() {
       description: '기기 카메라를 초기화하고 이미지를 촬영합니다.',
       demoType: DemoType.camera,
       implementationStatus: ImplementationStatus.ready,
-      plugin: PluginInfo(name: 'camera', packageUrl: 'https://pub.dev/packages/camera'),
+      plugin: PluginInfo(
+        name: 'camera',
+        packageUrl: 'https://pub.dev/packages/camera',
+      ),
       versions: FeatureVersions(
         flutterSdk: VersionInfo(recommended: '검증 필요'),
         dartSdk: VersionInfo(recommended: '검증 필요'),

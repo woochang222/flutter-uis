@@ -6,6 +6,7 @@ import 'camera_demo.dart';
 import 'location_demo.dart';
 import 'media_picker_demo.dart';
 import 'sensor_demo.dart';
+import 'share_sheet_demo.dart';
 
 class DemoRegistry extends StatelessWidget {
   const DemoRegistry({required this.feature, super.key});
@@ -20,9 +21,10 @@ class DemoRegistry extends StatelessWidget {
       DemoType.biometric => const BiometricDemo(),
       DemoType.location => const LocationDemo(),
       DemoType.mediaPicker => const MediaPickerDemo(),
+      DemoType.shareSheet => const ShareSheetDemo(),
       DemoType.planned => const _DemoPlaceholder(
-        title: '예정된 기능',
-        message: '이 기능은 MVP 이후 구현됩니다.',
+        title: '이후 업데이트 예정',
+        message: '아직 실행 데모는 제공하지 않습니다. 이 기능은 MVP 이후 구현됩니다.',
       ),
     };
   }

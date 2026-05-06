@@ -4,6 +4,7 @@ import '../../models/feature_spec.dart';
 import 'biometric_demo.dart';
 import 'camera_demo.dart';
 import 'location_demo.dart';
+import 'media_picker_demo.dart';
 import 'sensor_demo.dart';
 
 class DemoRegistry extends StatelessWidget {
@@ -18,6 +19,7 @@ class DemoRegistry extends StatelessWidget {
       DemoType.sensor => const SensorDemo(),
       DemoType.biometric => const BiometricDemo(),
       DemoType.location => const LocationDemo(),
+      DemoType.mediaPicker => const MediaPickerDemo(),
       DemoType.planned => const _DemoPlaceholder(
         title: '예정된 기능',
         message: '이 기능은 MVP 이후 구현됩니다.',

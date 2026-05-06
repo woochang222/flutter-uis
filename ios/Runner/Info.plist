@@ -26,8 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>카메라 데모에서 미리보기와 사진 촬영을 보여주기 위해 카메라 접근이 필요합니다.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>현재 위치 데모에서 위도와 경도를 조회하기 위해 위치 권한이 필요합니다.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>센서 데모에서 기기 움직임 데이터를 표시하기 위해 모션 접근 설명을 제공합니다.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>미디어 선택 데모에서 사용자가 고른 이미지를 표시하기 위해 사진 보관함 접근이 필요합니다.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>생체 인증 데모에서 Face ID 인증을 보여주기 위해 사용합니다.</string>
 	<key>LSRequiresIPhoneOS</key>

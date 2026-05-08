@@ -37,7 +37,22 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: DemoRegistry(feature: feature)));
 
     expect(find.text('웹뷰 데모'), findsOneWidget);
+    expect(
+      find.text('https://todolist-frontend-liard.vercel.app'),
+      findsAtLeastNWidgets(1),
+    );
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('새로고침'), findsOneWidget);
+  });
+
+  testWidgets('webview URL field can be edited', (tester) async {
+    final feature = LocalFeatureRepository().findById('webview')!;
+
+    await tester.pumpWidget(MaterialApp(home: DemoRegistry(feature: feature)));
+
+    await tester.enterText(find.byType(TextField), 'https://example.com');
+
+    expect(find.text('https://example.com'), findsOneWidget);
   });
 
   testWidgets('registry renders planned release copy', (tester) async {

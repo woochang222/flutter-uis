@@ -9,9 +9,13 @@ class WebViewDemo extends StatefulWidget {
 }
 
 class _WebViewDemoState extends State<WebViewDemo> {
-  static final Uri _initialUrl = Uri.parse('https://flutter.dev');
+  static final Uri _initialUrl = Uri.parse(
+    'https://todolist-frontend-liard.vercel.app',
+  );
 
   WebViewController? _controller;
+  late final TextEditingController _urlController;
+  var _currentUrl = _initialUrl;
   var _progress = 0;
   var _canGoBack = false;
   var _canGoForward = false;
@@ -20,6 +24,7 @@ class _WebViewDemoState extends State<WebViewDemo> {
   @override
   void initState() {
     super.initState();
+    _urlController = TextEditingController(text: _initialUrl.toString());
     try {
       final controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -43,6 +48,9 @@ class _WebViewDemoState extends State<WebViewDemo> {
             },
             onPageFinished: (_) => _refreshNavigationState(),
             onWebResourceError: (error) {
+              if (error.isForMainFrame == false) {
+                return;
+              }
               if (!mounted) {
                 return;
               }
@@ -58,6 +66,12 @@ class _WebViewDemoState extends State<WebViewDemo> {
     } catch (_) {
       _errorMessage = '이 실행 환경에서는 네이티브 웹뷰를 사용할 수 없습니다.';
     }
+  }
+
+  @override
+  void dispose() {
+    _urlController.dispose();
+    super.dispose();
   }
 
   Future<void> _refreshNavigationState() async {
@@ -111,6 +125,45 @@ class _WebViewDemoState extends State<WebViewDemo> {
     await _refreshNavigationState();
   }
 
+  Future<void> _loadEnteredUrl() async {
+    final controller = _controller;
+    if (controller == null) {
+      return;
+    }
+
+    final uri = _parseUrl(_urlController.text);
+    if (uri == null) {
+      setState(() {
+        _errorMessage = 'http 또는 https URL을 입력하세요.';
+      });
+      return;
+    }
+
+    setState(() {
+      _currentUrl = uri;
+      _progress = 0;
+      _canGoBack = false;
+      _canGoForward = false;
+      _errorMessage = null;
+    });
+    await controller.loadRequest(uri);
+    await _refreshNavigationState();
+  }
+
+  Uri? _parseUrl(String value) {
+    final trimmed = value.trim();
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      return null;
+    }
+
+    if (uri.scheme != 'http' && uri.scheme != 'https') {
+      return null;
+    }
+
+    return uri;
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
@@ -126,7 +179,18 @@ class _WebViewDemoState extends State<WebViewDemo> {
             const SizedBox(height: 8),
             Text('웹뷰 데모', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(_initialUrl.toString()),
+            Text(_currentUrl.toString()),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _urlController,
+              decoration: const InputDecoration(
+                labelText: '페이지 URL',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.go,
+              onSubmitted: (_) => _loadEnteredUrl(),
+            ),
             const SizedBox(height: 12),
             if (controller == null)
               _UnavailableWebView(message: errorMessage)
@@ -167,6 +231,11 @@ class _WebViewDemoState extends State<WebViewDemo> {
                   onPressed: controller == null ? null : _reload,
                   icon: const Icon(Icons.refresh),
                   label: const Text('새로고침'),
+                ),
+                FilledButton.icon(
+                  onPressed: controller == null ? null : _loadEnteredUrl,
+                  icon: const Icon(Icons.open_in_browser),
+                  label: const Text('열기'),
                 ),
               ],
             ),

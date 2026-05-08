@@ -11,6 +11,7 @@ class WebViewDemo extends StatefulWidget {
 
 class _WebViewDemoState extends State<WebViewDemo> {
   static const _desktopViewportWidth = 1024.0;
+  static const _desktopViewportHeight = 768.0;
   static final Uri _initialUrl = Uri.parse(
     'https://todolist-frontend-liard.vercel.app',
   );
@@ -232,7 +233,7 @@ class _WebViewDemoState extends State<WebViewDemo> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('데스크톱 모드'),
-              subtitle: const Text('1024dp 너비로 페이지를 다시 로드합니다.'),
+              subtitle: const Text('1024 x 768 데스크톱 화면을 맞춰 보여줍니다.'),
               value: _desktopMode,
               onChanged: controller == null ? null : _setDesktopMode,
             ),
@@ -246,6 +247,7 @@ class _WebViewDemoState extends State<WebViewDemo> {
                 controller: controller,
                 desktopMode: _desktopMode,
                 desktopWidth: _desktopViewportWidth,
+                desktopHeight: _desktopViewportHeight,
               ),
               if (errorMessage != null) ...[
                 const SizedBox(height: 12),
@@ -294,30 +296,51 @@ class _WebViewFrame extends StatelessWidget {
     required this.controller,
     required this.desktopMode,
     required this.desktopWidth,
+    required this.desktopHeight,
   });
 
   final WebViewController controller;
   final bool desktopMode;
   final double desktopWidth;
+  final double desktopHeight;
 
   @override
   Widget build(BuildContext context) {
-    final webView = SizedBox(
-      height: 320,
-      width: desktopMode ? desktopWidth : double.infinity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: WebViewWidget(controller: controller),
-      ),
-    );
-
     if (!desktopMode) {
-      return webView;
+      return SizedBox(
+        height: 360,
+        width: double.infinity,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: WebViewWidget(controller: controller),
+        ),
+      );
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: webView,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final height = width * desktopHeight / desktopWidth;
+
+        return SizedBox(
+          width: width,
+          height: height,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: FittedBox(
+              alignment: Alignment.topLeft,
+              fit: BoxFit.contain,
+              child: SizedBox(
+                width: desktopWidth,
+                height: desktopHeight,
+                child: WebViewWidget(controller: controller),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -334,13 +357,16 @@ class _UnavailableWebView extends StatelessWidget {
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: SizedBox(
-        height: 160,
-        width: double.infinity,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(message ?? '웹뷰를 준비하는 중입니다.'),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(
+          height: 160,
+          width: double.infinity,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(message ?? '웹뷰를 준비하는 중입니다.'),
+            ),
           ),
         ),
       ),

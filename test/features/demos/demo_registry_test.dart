@@ -43,7 +43,7 @@ void main() {
     );
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('데스크톱 모드'), findsOneWidget);
-    expect(find.textContaining('1024'), findsOneWidget);
+    expect(find.textContaining('1024 x 768'), findsOneWidget);
     expect(find.byType(SwitchListTile), findsOneWidget);
     expect(find.text('새로고침'), findsOneWidget);
   });

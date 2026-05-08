@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 class WebViewDemo extends StatefulWidget {
   const WebViewDemo({super.key});
@@ -9,13 +10,18 @@ class WebViewDemo extends StatefulWidget {
 }
 
 class _WebViewDemoState extends State<WebViewDemo> {
+  static const _desktopViewportWidth = 1024.0;
   static final Uri _initialUrl = Uri.parse(
     'https://todolist-frontend-liard.vercel.app',
   );
+  static const _desktopUserAgent =
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
   WebViewController? _controller;
   late final TextEditingController _urlController;
   var _currentUrl = _initialUrl;
+  var _desktopMode = true;
   var _progress = 0;
   var _canGoBack = false;
   var _canGoForward = false;
@@ -60,8 +66,10 @@ class _WebViewDemoState extends State<WebViewDemo> {
             },
           ),
         )
+        ..setUserAgent(_desktopUserAgent)
         ..loadRequest(_initialUrl);
 
+      _configureAndroidViewport(controller, desktopMode: true);
       _controller = controller;
     } catch (_) {
       _errorMessage = '이 실행 환경에서는 네이티브 웹뷰를 사용할 수 없습니다.';
@@ -123,6 +131,35 @@ class _WebViewDemoState extends State<WebViewDemo> {
     });
     await controller.reload();
     await _refreshNavigationState();
+  }
+
+  Future<void> _setDesktopMode(bool enabled) async {
+    final controller = _controller;
+    if (controller == null) {
+      return;
+    }
+
+    setState(() {
+      _desktopMode = enabled;
+      _progress = 0;
+      _errorMessage = null;
+    });
+    await controller.setUserAgent(enabled ? _desktopUserAgent : null);
+    await _configureAndroidViewport(controller, desktopMode: enabled);
+    await controller.reload();
+    await _refreshNavigationState();
+  }
+
+  Future<void> _configureAndroidViewport(
+    WebViewController controller, {
+    required bool desktopMode,
+  }) async {
+    final platformController = controller.platform;
+    if (platformController is! AndroidWebViewController) {
+      return;
+    }
+
+    await platformController.setUseWideViewPort(desktopMode);
   }
 
   Future<void> _loadEnteredUrl() async {
@@ -192,17 +229,23 @@ class _WebViewDemoState extends State<WebViewDemo> {
               onSubmitted: (_) => _loadEnteredUrl(),
             ),
             const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('데스크톱 모드'),
+              subtitle: const Text('1024dp 너비로 페이지를 다시 로드합니다.'),
+              value: _desktopMode,
+              onChanged: controller == null ? null : _setDesktopMode,
+            ),
+            const SizedBox(height: 12),
             if (controller == null)
               _UnavailableWebView(message: errorMessage)
             else ...[
               LinearProgressIndicator(value: _progress / 100),
               const SizedBox(height: 12),
-              SizedBox(
-                height: 320,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: WebViewWidget(controller: controller),
-                ),
+              _WebViewFrame(
+                controller: controller,
+                desktopMode: _desktopMode,
+                desktopWidth: _desktopViewportWidth,
               ),
               if (errorMessage != null) ...[
                 const SizedBox(height: 12),
@@ -242,6 +285,39 @@ class _WebViewDemoState extends State<WebViewDemo> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WebViewFrame extends StatelessWidget {
+  const _WebViewFrame({
+    required this.controller,
+    required this.desktopMode,
+    required this.desktopWidth,
+  });
+
+  final WebViewController controller;
+  final bool desktopMode;
+  final double desktopWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final webView = SizedBox(
+      height: 320,
+      width: desktopMode ? desktopWidth : double.infinity,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: WebViewWidget(controller: controller),
+      ),
+    );
+
+    if (!desktopMode) {
+      return webView;
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: webView,
     );
   }
 }

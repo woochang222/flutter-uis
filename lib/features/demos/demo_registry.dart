@@ -7,6 +7,7 @@ import 'location_demo.dart';
 import 'media_picker_demo.dart';
 import 'sensor_demo.dart';
 import 'share_sheet_demo.dart';
+import 'webview_demo.dart';
 
 class DemoRegistry extends StatelessWidget {
   const DemoRegistry({required this.feature, super.key});
@@ -22,6 +23,7 @@ class DemoRegistry extends StatelessWidget {
       DemoType.location => const LocationDemo(),
       DemoType.mediaPicker => const MediaPickerDemo(),
       DemoType.shareSheet => const ShareSheetDemo(),
+      DemoType.webView => const WebViewDemo(),
       DemoType.planned => const _DemoPlaceholder(
         title: '이후 업데이트 예정',
         message: '아직 실행 데모는 제공하지 않습니다. 이 기능은 MVP 이후 구현됩니다.',

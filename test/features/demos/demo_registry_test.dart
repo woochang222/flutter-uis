@@ -31,6 +31,15 @@ void main() {
     expect(find.text('공유 시트 열기'), findsOneWidget);
   });
 
+  testWidgets('registry renders webview demo', (tester) async {
+    final feature = LocalFeatureRepository().findById('webview')!;
+
+    await tester.pumpWidget(MaterialApp(home: DemoRegistry(feature: feature)));
+
+    expect(find.text('웹뷰 데모'), findsOneWidget);
+    expect(find.text('새로고침'), findsOneWidget);
+  });
+
   testWidgets('registry renders planned release copy', (tester) async {
     final feature = LocalFeatureRepository().findById('deep-link')!;
 

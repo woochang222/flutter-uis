@@ -1,4 +1,13 @@
-enum DemoType { camera, sensor, biometric, location, mediaPicker, shareSheet, planned }
+enum DemoType {
+  camera,
+  sensor,
+  biometric,
+  location,
+  mediaPicker,
+  shareSheet,
+  webView,
+  planned,
+}
 
 enum ImplementationStatus { ready, planned, unavailable }
 
